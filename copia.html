@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copiador al Portapapeles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .status-card {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+        
+        .success {
+            background-color: #e6f7ee;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+        
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+        
+        .text-display {
+            background-color: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+            word-break: break-all;
+        }
+        
+        .btn {
+            background-color: #6e8efb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .btn:hover {
+            background-color: #5a7dea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-copy {
+            background-color: #4caf50;
+        }
+        
+        .btn-copy:hover {
+            background-color: #43a047;
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 14px;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .instructions code {
+            background-color: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            color: white;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Copiador al Portapapeles</h1>
+        
+        <div id="status" class="status-card">
+            Procesando solicitud...
+        </div>
+        
+        <div class="text-display" id="textDisplay">
+            El texto aparecerá aquí...
+        </div>
+        
+        <div>
+            <button class="btn btn-copy" id="copyButton">Copiar Texto</button>
+            <button class="btn" onclick="window.location.href='?'">Limpiar</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>Instrucciones de uso:</h3>
+            <p>Para usar este copiador, crea una URL con el siguiente formato:</p>
+            <p><code>https://www.tusitio.com/copia?texto=tu_texto_a_copiar</code></p>
+            <p>Reemplaza "tu_texto_a_copiar" con el texto que deseas copiar. Los signos más (+) serán convertidos a espacios automáticamente.</p>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Página diseñada para copiar texto al portapapeles directamente desde la URL</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const textoParam = urlParams.get('texto');
+            const statusDiv = document.getElementById('status');
+            const textDisplay = document.getElementById('textDisplay');
+            const copyButton = document.getElementById('copyButton');
+            
+            if (textoParam) {
+                // Reemplazar los signos + por espacios
+                const texto = textoParam.replace(/\+/g, ' ');
+                textDisplay.textContent = texto;
+                
+                // Función para copiar al portapapeles
+                const copyToClipboard = () => {
+                    navigator.clipboard.writeText(texto).then(() => {
+                        statusDiv.className = 'status-card success';
+                        statusDiv.innerHTML = '✅ Texto copiado al portapapeles correctamente';
+                    }).catch(err => {
+                        statusDiv.className = 'status-card error';
+                        statusDiv.innerHTML = '❌ Error al copiar al portapapeles. Intenta hacer clic manualmente.';
+                    });
+                };
+                
+                // Intentar copiar automáticamente al cargar la página
+                copyToClipboard();
+                
+                // Configurar el botón de copia manual
+                copyButton.addEventListener('click', copyToClipboard);
+            } else {
+                statusDiv.className = 'status-card error';
+                statusDiv.innerHTML = '⚠️ No se encontró texto para copiar. Usa el formato: <code>?texto=tu_texto_a_copiar</code> en la URL.';
+                textDisplay.textContent = 'Ejemplo: https://www.tusitio.com/copia?texto=Hola+mundo';
+            }
+        });
+    </script>
+</body>
+</html>
